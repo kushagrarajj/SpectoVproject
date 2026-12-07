@@ -125,7 +125,11 @@ export function buildFallbackPlan(query: string): UIPlan {
     q.includes('velocity') ||
     q.includes('trend') ||
     q.includes('gateway health') ||
-    q.includes('performance')
+    q.includes('performance') ||
+    q.includes('report') ||
+    q.includes('weekly') ||
+    q.includes('monthly') ||
+    q.includes('summary')
   ) {
     return UIPlanSchema.parse({
       intent: 'performance_analytics',

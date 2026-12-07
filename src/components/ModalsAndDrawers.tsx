@@ -137,22 +137,20 @@ export const CustomizeDrawer: React.FC<CustomizeDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setDensity('comfortable')}
-                className={`px-gutter-md py-gutter-sm rounded border font-label text-label-lg transition-colors ${
-                  preferences.density === 'comfortable'
+                className={`px-gutter-md py-gutter-sm rounded border font-label text-label-lg transition-colors ${preferences.density === 'comfortable'
                     ? 'border-electric-blue bg-electric-blue-soft dark:bg-electric-blue/15 text-electric-blue-text dark:text-electric-blue'
                     : 'border-light-border dark:border-dark-border text-light-secondary dark:text-dark-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle'
-                }`}
+                  }`}
               >
                 Comfortable
               </button>
               <button
                 type="button"
                 onClick={() => setDensity('compact')}
-                className={`px-gutter-md py-gutter-sm rounded border font-label text-label-lg transition-colors ${
-                  preferences.density === 'compact'
+                className={`px-gutter-md py-gutter-sm rounded border font-label text-label-lg transition-colors ${preferences.density === 'compact'
                     ? 'border-electric-blue bg-electric-blue-soft dark:bg-electric-blue/15 text-electric-blue-text dark:text-electric-blue'
                     : 'border-light-border dark:border-dark-border text-light-secondary dark:text-dark-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle'
-                }`}
+                  }`}
               >
                 Compact
               </button>
@@ -241,7 +239,7 @@ export const CustomizeDrawer: React.FC<CustomizeDrawerProps> = ({
           onClick={onClose}
           className="w-full py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity"
         >
-          Save Preferences
+          Done — Preferences Saved
         </button>
       </div>
     </div>
@@ -297,11 +295,10 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
             return (
               <li
                 key={item.id}
-                className={`flex items-center justify-between gap-gutter-md p-gutter-md rounded border ${
-                  isCurrent
+                className={`flex items-center justify-between gap-gutter-md p-gutter-md rounded border ${isCurrent
                     ? 'bg-light-surface-subtle dark:bg-dark-surface-subtle border-transparent'
                     : 'border-light-border dark:border-dark-border'
-                }`}
+                  }`}
               >
                 <div className="flex flex-col gap-0.5 min-w-0">
                   <span className="font-body text-body-sm font-medium text-light-on-surface dark:text-dark-on-surface truncate">
