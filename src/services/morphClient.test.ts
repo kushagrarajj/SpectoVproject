@@ -115,6 +115,38 @@ describe('MORPH AI Frontend Client, Fallback Engine & Adaptive Resolver', () => 
     assert.equal(overview.mode, 'overview');
   });
 
+  it('Fallback intent routing: required 6-query regression suite', () => {
+    // Requirement: analytics/reporting queries must never land on transaction.
+
+    const weeklyReport = buildFallbackPlan('Help me prepare a weekly business report');
+    assert.equal(weeklyReport.mode, 'analytics', 'weekly business report → analytics');
+    assert.equal(weeklyReport.intent, 'performance_analytics');
+
+    const revenueTrends = buildFallbackPlan('Show me revenue trends this month');
+    assert.equal(revenueTrends.mode, 'analytics', 'revenue trends → analytics');
+    assert.equal(revenueTrends.intent, 'performance_analytics');
+
+    const failedPayments = buildFallbackPlan('Investigate failed payments');
+    assert.equal(failedPayments.mode, 'transaction', 'failed payments → transaction');
+    assert.equal(failedPayments.intent, 'transaction_investigation');
+    assert.equal(failedPayments.transactionTab, 'failed');
+
+    const inactiveCustomers = buildFallbackPlan('Find inactive high-value customers');
+    assert.equal(inactiveCustomers.mode, 'customer', 'inactive high-value customers → customer');
+    assert.equal(inactiveCustomers.intent, 'customer_intelligence');
+
+    const criticalAlerts = buildFallbackPlan('Show critical operational alerts');
+    assert.equal(criticalAlerts.mode, 'urgent', 'critical operational alerts → urgent');
+    assert.equal(criticalAlerts.intent, 'urgent_operations');
+
+    // Unknown intent must return overview, never transaction.
+    const unknown = buildFallbackPlan('Help me plan a birthday party');
+    assert.equal(unknown.mode, 'overview', 'unknown intent → overview (not transaction)');
+    assert.equal(unknown.intent, 'default_overview');
+    // Every plan must pass Zod validation — UIPlanSchema.parse inside buildFallbackPlan
+    // already throws on invalid output, so reaching this line confirms validity.
+  });
+
   it('Adaptive resolver applies priority ordering, component visibility, and density overrides safely', () => {
     const plan: UIPlan = {
       intent: 'root_cause_analysis',

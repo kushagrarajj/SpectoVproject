@@ -4,10 +4,22 @@ import { UIPlan, UIPlanSchema } from '../shared/uiPlan';
  * Deterministic keyword-based fallback plan generator.
  * Used only when the Gemini backend is unavailable or returns a non-400 service error.
  * Every generated plan is validated against UIPlanSchema to guarantee contract safety.
+ *
+ * Branch evaluation order (most-specific first):
+ *   1. Overview / dashboard reset
+ *   2. Customer intelligence
+ *   3. Urgent operations
+ *   4. Analytics / reporting
+ *   5. Transaction root-cause analysis
+ *   6. Transaction resolution / retry / failover
+ *   7. Transaction event timeline
+ *   8. Transaction investigation (explicit payment / failure keywords)
+ *   9. Unknown intent → overview (safe default, never transaction)
  */
 export function buildFallbackPlan(query: string): UIPlan {
   const q = query.trim().toLowerCase();
 
+  // ── 1. Overview / dashboard reset ────────────────────────────────────────
   if (
     q.includes('reset') ||
     q.includes('default') ||
@@ -39,6 +51,7 @@ export function buildFallbackPlan(query: string): UIPlan {
     });
   }
 
+  // ── 2. Customer intelligence ──────────────────────────────────────────────
   if (
     q.includes('customer') ||
     q.includes('valuable') ||
@@ -49,9 +62,12 @@ export function buildFallbackPlan(query: string): UIPlan {
     q.includes('churn') ||
     q.includes('retention') ||
     q.includes('stopped buying') ||
-    q.includes('leaving')
+    q.includes('leaving') ||
+    q.includes('high-value') ||
+    q.includes('high value')
   ) {
-    const wantsDetails = q.includes('profile') || q.includes('history') || q.includes('order');
+    const wantsDetails =
+      q.includes('profile') || q.includes('history') || q.includes('order');
     const wantsSegments = q.includes('segment') || q.includes('clv');
     return UIPlanSchema.parse({
       intent: 'customer_intelligence',
@@ -78,6 +94,7 @@ export function buildFallbackPlan(query: string): UIPlan {
     });
   }
 
+  // ── 3. Urgent operations ──────────────────────────────────────────────────
   if (
     q.includes('urgent') ||
     q.includes('immediate') ||
@@ -85,13 +102,16 @@ export function buildFallbackPlan(query: string): UIPlan {
     q.includes('alert') ||
     q.includes('overdue') ||
     q.includes('approval') ||
-    q.includes('risk') ||
     q.includes('sla') ||
     q.includes('right now') ||
-    q.includes('critical')
+    q.includes('critical') ||
+    q.includes('operational risk') ||
+    q.includes('p0') ||
+    q.includes('p1')
   ) {
-    const wantsPending = q.includes('approval') || q.includes('overdue') || q.includes('pending');
-    const wantsRisks = q.includes('risk');
+    const wantsPending =
+      q.includes('approval') || q.includes('overdue') || q.includes('pending');
+    const wantsRisks = q.includes('operational risk') || q.includes('risk index');
     return UIPlanSchema.parse({
       intent: 'urgent_operations',
       mode: 'urgent',
@@ -118,6 +138,9 @@ export function buildFallbackPlan(query: string): UIPlan {
     });
   }
 
+  // ── 4. Analytics / reporting ──────────────────────────────────────────────
+  // Covers business reports, weekly/monthly summaries, revenue analysis,
+  // performance dashboards, and trend reviews.
   if (
     q.includes('analytics') ||
     q.includes('revenue') ||
@@ -129,7 +152,12 @@ export function buildFallbackPlan(query: string): UIPlan {
     q.includes('report') ||
     q.includes('weekly') ||
     q.includes('monthly') ||
-    q.includes('summary')
+    q.includes('summary') ||
+    q.includes('business report') ||
+    q.includes('prepare') ||
+    q.includes('forecast') ||
+    q.includes('kpi') ||
+    q.includes('metric')
   ) {
     return UIPlanSchema.parse({
       intent: 'performance_analytics',
@@ -140,23 +168,31 @@ export function buildFallbackPlan(query: string): UIPlan {
       density: 'comfortable',
       components: [
         { id: 'kpi_metrics', priority: 1, visible: true },
-        { id: 'gateway_breakdown', priority: 2, visible: true },
+        { id: 'performance_charts', priority: 2, visible: true },
+        { id: 'gateway_breakdown', priority: 3, visible: true },
       ],
       navigation: [
         { label: 'Analytics', target: 'analytics' },
-        { label: 'Transactions', target: 'transaction' },
         { label: 'Overview', target: 'overview' },
+        { label: 'Transactions', target: 'transaction' },
       ],
       reasoning:
         'Revenue velocity, conversion trends, and payment gateway performance telemetry have been prioritized.',
     });
   }
 
+  // ── 5. Transaction root-cause analysis ───────────────────────────────────
+  // Uses payment-domain phrases rather than bare 'why' to avoid false positives
+  // on unrelated queries (e.g. "why is my report late").
   if (
     q.includes('root cause') ||
-    q.includes('why') ||
-    q.includes('reason') ||
-    q.includes('diagnos')
+    q.includes('why are payment') ||
+    q.includes('why are transaction') ||
+    q.includes('why is payment') ||
+    q.includes('why did') ||
+    q.includes('reason for failure') ||
+    q.includes('diagnos') ||
+    q.includes('what caused')
   ) {
     return UIPlanSchema.parse({
       intent: 'root_cause_analysis',
@@ -183,6 +219,7 @@ export function buildFallbackPlan(query: string): UIPlan {
     });
   }
 
+  // ── 6. Transaction resolution / retry / failover ──────────────────────────
   if (q.includes('resolution') || q.includes('failover') || q.includes('retry')) {
     return UIPlanSchema.parse({
       intent: 'transaction_investigation',
@@ -207,6 +244,7 @@ export function buildFallbackPlan(query: string): UIPlan {
     });
   }
 
+  // ── 7. Transaction event timeline ─────────────────────────────────────────
   if (q.includes('event') || q.includes('incident') || q.includes('timeline')) {
     return UIPlanSchema.parse({
       intent: 'transaction_investigation',
@@ -230,27 +268,69 @@ export function buildFallbackPlan(query: string): UIPlan {
     });
   }
 
+  // ── 8. Transaction investigation (explicit payment / failure keywords) ────
+  // Only routes to transaction when the query explicitly mentions payment-domain
+  // concepts. This prevents unrelated queries from landing here.
+  if (
+    q.includes('transaction') ||
+    q.includes('payment') ||
+    q.includes('failed payment') ||
+    q.includes('failed transaction') ||
+    q.includes('gateway') ||
+    q.includes('charge') ||
+    q.includes('decline') ||
+    q.includes('error code') ||
+    (q.includes('fail') && (q.includes('payment') || q.includes('transaction') || q.includes('gateway')))
+  ) {
+    return UIPlanSchema.parse({
+      intent: 'transaction_investigation',
+      mode: 'transaction',
+      urgency: 'high',
+      title: 'Transaction Investigation',
+      layout: 'split',
+      density: 'comfortable',
+      transactionTab: 'failed',
+      components: [
+        { id: 'kpi_metrics', priority: 1, visible: true },
+        { id: 'failed_transactions', priority: 2, visible: true },
+        { id: 'root_cause', priority: 3, visible: true },
+        { id: 'resolution_actions', priority: 4, visible: true },
+      ],
+      navigation: [
+        { label: 'Failed Transactions', target: 'failed' },
+        { label: 'Root Cause', target: 'root' },
+        { label: 'Related Events', target: 'events' },
+        { label: 'Resolution', target: 'resolution' },
+      ],
+      reasoning:
+        'Financial failures, error distribution, and transaction inspection tools have been prioritized.',
+    });
+  }
+
+  // ── 9. Unknown intent → safe overview default ─────────────────────────────
+  // The query does not match any supported workspace domain. Returning overview
+  // is the least disruptive response — it never misdirects the user into a
+  // mode that has no bearing on their request.
   return UIPlanSchema.parse({
-    intent: 'transaction_investigation',
-    mode: 'transaction',
-    urgency: 'high',
-    title: 'Transaction Investigation',
-    layout: 'split',
+    intent: 'default_overview',
+    mode: 'overview',
+    urgency: 'low',
+    title: 'Default Dashboard',
+    layout: 'grid',
     density: 'comfortable',
-    transactionTab: 'failed',
     components: [
       { id: 'kpi_metrics', priority: 1, visible: true },
-      { id: 'failed_transactions', priority: 2, visible: true },
-      { id: 'root_cause', priority: 3, visible: true },
-      { id: 'resolution_actions', priority: 4, visible: true },
+      { id: 'performance_charts', priority: 2, visible: true },
+      { id: 'recent_transactions', priority: 3, visible: true },
+      { id: 'notifications_tasks', priority: 4, visible: true },
     ],
     navigation: [
-      { label: 'Failed Transactions', target: 'failed' },
-      { label: 'Root Cause', target: 'root' },
-      { label: 'Related Events', target: 'events' },
-      { label: 'Resolution', target: 'resolution' },
+      { label: 'Overview', target: 'overview' },
+      { label: 'Analytics', target: 'analytics' },
+      { label: 'Transactions', target: 'transaction' },
+      { label: 'Operations', target: 'urgent' },
     ],
     reasoning:
-      'Financial failures, error distribution, and transaction inspection tools have been prioritized.',
+      'Command not recognised as a supported workspace operation. Returned to the default dashboard.',
   });
 }
