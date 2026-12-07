@@ -1,0 +1,538 @@
+<!DOCTYPE html><html lang="en" class><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MORPH AI — Customer Intelligence</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84911cd0df153731===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-navy': '#111827',
+        'slate': '#475569',
+        'electric-blue': '#3B82F6',
+        'electric-blue-hover': '#2563EB',
+        'electric-blue-soft': '#EFF6FF',
+        'electric-blue-text': '#1D4ED8',
+        'success': '#16A34A',
+        'success-soft': '#F0FDF4',
+        'success-text': '#15803D',
+        'warning': '#F59E0B',
+        'warning-soft': '#FFFBEB',
+        'warning-text': '#B45309',
+        'danger': '#EF4444',
+        'danger-soft': '#FEF2F2',
+        'danger-text': '#B91C1C',
+        'light-primary': '#111827',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#111827',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#111827',
+        'light-surface-subtle': '#F1F5F9',
+        'light-on-surface-subtle': '#475569',
+        'light-border': '#E2E8F0',
+        'light-muted': '#64748B',
+        'dark-primary': '#F8FAFC',
+        'dark-on-primary': '#111827',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0F172A',
+        'dark-background': '#0B1120',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#111827',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-subtle': '#1E293B',
+        'dark-on-surface-subtle': '#CBD5E1',
+        'dark-border': '#1E293B',
+        'dark-muted': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'gutter-2xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+
+  <div class="min-h-screen flex flex-row">
+    <!-- Left Sidebar Navigation (Identical Shell) -->
+    <aside class="w-60 shrink-0 min-h-screen bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border flex flex-col justify-between">
+      <div class="p-gutter-xl flex flex-col gap-gutter-2xl">
+        <a href="../default-dashboard/DefaultDashboard.html" class="flex items-center gap-gutter-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue rounded">
+          <div class="w-8 h-8 rounded bg-light-primary dark:bg-dark-primary flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="8" rx="2" class="fill-light-on-primary dark:fill-dark-on-primary"></rect>
+              <rect x="13" y="3" width="8" height="5" rx="1.5" class="fill-electric-blue"></rect>
+              <rect x="13" y="10" width="8" height="11" rx="2" class="fill-light-on-primary dark:fill-dark-on-primary opacity-80"></rect>
+              <rect x="3" y="13" width="8" height="8" rx="2" class="fill-light-on-primary dark:fill-dark-on-primary opacity-60"></rect>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tracking-tight">MORPH AI</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-muted dark:text-dark-muted">Adaptive OS</span>
+          </div>
+        </a>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../default-dashboard/DefaultDashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-secondary dark:text-dark-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-secondary dark:text-dark-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Analytics</span>
+          </a>
+          <a href="../transaction-investigation/TransactionInvestigation.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-secondary dark:text-dark-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Transactions</span>
+          </a>
+          <a href="CustomerResearch.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Customers</span>
+          </a>
+          <a href="../urgent-operations/UrgentOperations.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-secondary dark:text-dark-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Operations</span>
+          </a>
+          <a href="../default-dashboard/DefaultDashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-secondary dark:text-dark-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Workspace History</span>
+          </a>
+          <a href="../default-dashboard/DefaultDashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-secondary dark:text-dark-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-xl border-t border-light-border dark:border-dark-border flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="MORPH AI Active" class="inline-block w-2 h-2 rounded-full bg-electric-blue"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface tracking-wide">MORPH AI ACTIVE</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-muted dark:text-dark-muted">Mode: Customer Intelligence</p>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border px-gutter-2xl flex items-center justify-between gap-gutter-lg sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md">
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Customer Intelligence</span>
+          <span class="text-light-border dark:text-dark-border">/</span>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs">
+            <a href="../default-dashboard/DefaultDashboard.html" class="font-body text-body-sm text-light-muted dark:text-dark-muted hover:text-light-on-surface">Workspace</a>
+            <span class="text-light-muted dark:text-dark-muted">/</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">High-Value Retention</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="relative">
+            <span class="material-symbols-outlined text-[18px] text-light-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search customer, email..." aria-label="Global search" class="w-64 pl-9 pr-3 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-muted focus:border-electric-blue focus-visible:ring-2 focus-visible:ring-electric-blue">
+          </div>
+
+          <button type="button" aria-label="Notifications (3 unread)" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface dark:bg-dark-surface text-light-secondary border border-light-border dark:border-dark-border hover:bg-light-surface-subtle">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-danger-text text-light-on-primary font-label text-label-sm tabular-nums">3</span>
+          </button>
+
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle light or dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface dark:bg-dark-surface text-light-secondary border border-light-border dark:border-dark-border hover:bg-light-surface-subtle">
+            <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-light-border dark:border-dark-border">
+            <div class="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-sm">RK</div>
+            <div class="hidden xl:flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Rohan Kapoor</span>
+              <span class="font-label text-label-sm text-light-muted">VP Operations</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="p-gutter-2xl flex flex-col gap-gutter-xl max-w-[1440px]">
+
+        <!-- AI Command Bar + Adaptation Banner -->
+        <section aria-label="AI Command Bar and Adaptation Status" class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-9 h-9 rounded bg-electric-blue-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-electric-blue-text" aria-hidden="true">auto_awesome</span>
+            </div>
+            <input type="text" value="Find our most valuable customers who haven&#39;t purchased in the last 30 days." aria-label="Active workspace command" class="flex-1 bg-transparent border-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:ring-0 focus:outline-none">
+            <a href="../default-dashboard/DefaultDashboard.html" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border hover:bg-light-surface-subtle font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">undo</span>
+              <span>Undo Transformation</span>
+            </a>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-border dark:border-dark-border">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-success-soft text-success-text font-label text-label-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                <span>Workspace successfully adapted</span>
+              </span>
+              <p class="font-body text-body-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle">
+                Your objective has been identified as customer intelligence. High-value inactive accounts, CLV segmentation, and profile insights have been prioritized.
+              </p>
+            </div>
+            <button type="button" class="px-gutter-md py-1 rounded bg-electric-blue-soft text-electric-blue-text font-label text-label-sm hover:opacity-90">Export Report</button>
+          </div>
+        </section>
+
+        <!-- Page Title & Task-Specific Navigation: Overview → Segments → Customer List → Customer Details -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-background dark:text-dark-on-background">Customer Intelligence</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-subtle dark:text-dark-on-surface-subtle">Discover high-value customers who may need attention.</p>
+          </div>
+
+          <div role="tablist" aria-label="Customer research workflow" class="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded">
+            <button role="tab" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Overview</button>
+            <span class="text-light-muted text-[12px]" aria-hidden="true">→</span>
+            <button role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-sm text-light-secondary hover:text-light-on-surface font-label text-label-lg">Segments</button>
+            <span class="text-light-muted text-[12px]" aria-hidden="true">→</span>
+            <button role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-sm text-light-secondary hover:text-light-on-surface font-label text-label-lg">Customer List</button>
+            <span class="text-light-muted text-[12px]" aria-hidden="true">→</span>
+            <button role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-sm text-light-secondary hover:text-light-on-surface font-label text-label-lg">Customer Details</button>
+          </div>
+        </div>
+
+        <!-- Customer KPI Cards -->
+        <section aria-label="Customer Intelligence Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between">
+              <h2 class="font-label text-label-lg text-light-secondary dark:text-dark-secondary">Total Customers</h2>
+              <span class="material-symbols-outlined text-[18px] text-electric-blue" aria-hidden="true">groups</span>
+            </header>
+            <div class="flex items-baseline justify-between">
+              <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">12,450</p>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-success-soft text-success-text font-label text-label-sm tabular-nums">+4.2%</span>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between">
+              <h2 class="font-label text-label-lg text-light-secondary dark:text-dark-secondary">High-value Customers</h2>
+              <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">workspace_premium</span>
+            </header>
+            <div class="flex items-baseline justify-between">
+              <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">860</p>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-electric-blue-soft text-electric-blue-text font-label text-label-sm tabular-nums">Top 6.9%</span>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between">
+              <h2 class="font-label text-label-lg text-light-secondary dark:text-dark-secondary">Inactive Customers (30d+)</h2>
+              <span class="material-symbols-outlined text-[18px] text-electric-blue" aria-hidden="true">schedule</span>
+            </header>
+            <div class="flex items-baseline justify-between">
+              <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">124</p>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-electric-blue-soft text-electric-blue-text font-label text-label-sm">Focus Cohort</span>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between">
+              <h2 class="font-label text-label-lg text-light-secondary dark:text-dark-secondary">Average Lifetime Value</h2>
+              <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">account_balance_wallet</span>
+            </header>
+            <div class="flex items-baseline justify-between">
+              <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">₹18,500</p>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-success-soft text-success-text font-label text-label-sm tabular-nums">+9.1% YoY</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3-Chart Intelligence Band (Blue & Green Accents) -->
+        <section aria-label="Segmentation and CLV Analytics" class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-xl items-stretch">
+          <!-- Chart 1: Customer Segmentation -->
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">Customer Segmentation</h2>
+              <span class="font-label text-label-sm text-electric-blue-text whitespace-nowrap">By Revenue</span>
+            </header>
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-body-sm"><span>Enterprise VIP</span><span class="font-mono text-mono-sm tabular-nums text-electric-blue-text">860 (52% rev)</span></div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle"><div class="h-2 rounded-full bg-electric-blue" style="width: 52%"></div></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-body-sm"><span>Growth Loyalists</span><span class="font-mono text-mono-sm tabular-nums text-light-primary dark:text-dark-primary">3,420 (31% rev)</span></div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle"><div class="h-2 rounded-full bg-success" style="width: 31%"></div></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-body-sm"><span>Standard Active</span><span class="font-mono text-mono-sm tabular-nums text-light-secondary">8,170 (17% rev)</span></div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle"><div class="h-2 rounded-full bg-slate" style="width: 17%"></div></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Chart 2: CLV Distribution -->
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">CLV Distribution</h2>
+              <span class="font-label text-label-sm text-success-text">₹10k – ₹2L+</span>
+            </header>
+            <svg viewBox="0 0 320 120" class="w-full h-32 overflow-visible" aria-label="Customer lifetime value distribution">
+              <line x1="0" y1="100" x2="320" y2="100" stroke="#E2E8F0"></line>
+              <rect x="12" y="54" width="44" height="46" rx="4" fill="#94A3B8"></rect>
+              <rect x="74" y="34" width="44" height="66" rx="4" fill="#3B82F6"></rect>
+              <rect x="136" y="20" width="44" height="80" rx="4" fill="#16A34A"></rect>
+              <rect x="198" y="42" width="44" height="58" rx="4" fill="#3B82F6"></rect>
+              <rect x="260" y="64" width="44" height="36" rx="4" fill="#16A34A"></rect>
+              <text x="16" y="116" class="fill-light-muted text-[10px] font-label">&lt;10k</text>
+              <text x="74" y="116" class="fill-light-muted text-[10px] font-label">10–25k</text>
+              <text x="136" y="116" class="fill-light-muted text-[10px] font-label">25–50k</text>
+              <text x="198" y="116" class="fill-light-muted text-[10px] font-label">50–1L</text>
+              <text x="268" y="116" class="fill-light-muted text-[10px] font-label">1L+</text>
+            </svg>
+          </article>
+
+          <!-- Chart 3: Purchase Activity -->
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Purchase Activity (30d)</h2>
+              <span class="font-label text-label-sm text-electric-blue-text">VIP Cohort</span>
+            </header>
+            <svg viewBox="0 0 320 120" class="w-full h-32 overflow-visible" aria-label="Purchase activity trend">
+              <line x1="0" y1="100" x2="320" y2="100" stroke="#E2E8F0"></line>
+              <polyline fill="none" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" points="10,32 70,26 130,44 190,56 250,74 310,82"></polyline>
+              <circle cx="10" cy="32" r="3.5" fill="#16A34A"></circle>
+              <circle cx="70" cy="26" r="3.5" fill="#16A34A"></circle>
+              <circle cx="130" cy="44" r="3.5" fill="#16A34A"></circle>
+              <circle cx="190" cy="56" r="3.5" fill="#16A34A"></circle>
+              <circle cx="250" cy="74" r="3.5" fill="#16A34A"></circle>
+              <circle cx="310" cy="82" r="3.5" fill="#3B82F6"></circle>
+              <text x="10" y="116" class="fill-light-muted text-[10px] font-label">W1</text>
+              <text x="70" y="116" class="fill-light-muted text-[10px] font-label">W2</text>
+              <text x="130" y="116" class="fill-light-muted text-[10px] font-label">W3</text>
+              <text x="190" y="116" class="fill-light-muted text-[10px] font-label">W4</text>
+              <text x="250" y="116" class="fill-light-muted text-[10px] font-label">W5</text>
+              <text x="302" y="116" class="fill-light-muted text-[10px] font-label">Now</text>
+            </svg>
+          </article>
+        </section>
+
+        <!-- Customer List + Profile Preview Panel -->
+        <section aria-label="High-Value Inactive Customers" class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-xl items-start">
+          <!-- Table (8 cols) -->
+          <div class="xl:col-span-8 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md shadow-sm overflow-hidden flex flex-col">
+            <div class="p-gutter-lg border-b border-light-border dark:border-dark-border flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <input id="cust-search" type="search" oninput="filterCustomers()" placeholder="Search customers..." class="w-56 px-gutter-md py-1.5 rounded border border-light-border dark:border-dark-border bg-light-background dark:bg-dark-background text-body-sm focus:border-electric-blue focus-visible:ring-2 focus-visible:ring-electric-blue">
+                <select id="segment-filter" onchange="filterCustomers()" aria-label="Filter by customer segment" class="px-gutter-md py-1.5 rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-body-sm">
+                  <option value="all">All Segments</option>
+                  <option value="Enterprise VIP">Enterprise VIP</option>
+                  <option value="Growth Loyalist">Growth Loyalist</option>
+                </select>
+              </div>
+              <span class="font-label text-label-sm text-light-muted">Sorted by Lifetime Value (High → Low)</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse" id="customer-table">
+                <thead class="bg-light-surface-subtle dark:bg-dark-surface-subtle border-b border-light-border dark:border-dark-border">
+                  <tr>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-sm text-light-secondary">Customer Name</th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-sm text-light-secondary">Email</th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-sm text-light-secondary">Lifetime Value</th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-sm text-light-secondary">Last Purchase</th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-sm text-light-secondary">Orders</th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-sm text-light-secondary">Segment</th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-sm text-light-secondary">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-border dark:divide-dark-border">
+                  <tr data-segment="Enterprise VIP" onclick="selectCustomer(&#39;Aarav Mehta&#39;, &#39;aarav@mehtacorp.in&#39;, &#39;₹1,42,000&#39;, &#39;41 days ago&#39;, &#39;38&#39;, &#39;Enterprise VIP&#39;)" class="hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle cursor-pointer bg-electric-blue-soft/40">
+                    <td class="px-gutter-lg py-gutter-md font-medium text-body-sm">Aarav Mehta</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm text-light-secondary">aarav@mehtacorp.in</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm font-medium tabular-nums">₹1,42,000</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm text-light-muted tabular-nums">41 days ago</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm tabular-nums">38</td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2 py-0.5 rounded-sm bg-electric-blue-soft text-electric-blue-text font-label text-label-sm">Enterprise VIP</span></td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2 py-0.5 rounded-sm bg-warning-soft text-warning-text font-label text-label-sm">Inactive 30d+</span></td>
+                  </tr>
+                  <tr data-segment="Enterprise VIP" onclick="selectCustomer(&#39;Divya Krishnan&#39;, &#39;divya@krishtech.io&#39;, &#39;₹1,18,500&#39;, &#39;36 days ago&#39;, &#39;29&#39;, &#39;Enterprise VIP&#39;)" class="hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle cursor-pointer">
+                    <td class="px-gutter-lg py-gutter-md font-medium text-body-sm">Divya Krishnan</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm text-light-secondary">divya@krishtech.io</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm font-medium tabular-nums">₹1,18,500</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm text-light-muted tabular-nums">36 days ago</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm tabular-nums">29</td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2 py-0.5 rounded-sm bg-electric-blue-soft text-electric-blue-text font-label text-label-sm">Enterprise VIP</span></td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2 py-0.5 rounded-sm bg-warning-soft text-warning-text font-label text-label-sm">Inactive 30d+</span></td>
+                  </tr>
+                  <tr data-segment="Growth Loyalist" onclick="selectCustomer(&#39;Kabir Bedi&#39;, &#39;kabir@bediventures.in&#39;, &#39;₹84,200&#39;, &#39;33 days ago&#39;, &#39;22&#39;, &#39;Growth Loyalist&#39;)" class="hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle cursor-pointer">
+                    <td class="px-gutter-lg py-gutter-md font-medium text-body-sm">Kabir Bedi</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm text-light-secondary">kabir@bediventures.in</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm font-medium tabular-nums">₹84,200</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm text-light-muted tabular-nums">33 days ago</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm tabular-nums">22</td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2 py-0.5 rounded-sm bg-success-soft text-success-text font-label text-label-sm">Growth Loyalist</span></td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2 py-0.5 rounded-sm bg-warning-soft text-warning-text font-label text-label-sm">Inactive 30d+</span></td>
+                  </tr>
+                  <tr data-segment="Enterprise VIP" onclick="selectCustomer(&#39;Nandini Iyer&#39;, &#39;nandini@iyerlogistics.com&#39;, &#39;₹76,900&#39;, &#39;49 days ago&#39;, &#39;19&#39;, &#39;Enterprise VIP&#39;)" class="hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle cursor-pointer">
+                    <td class="px-gutter-lg py-gutter-md font-medium text-body-sm">Nandini Iyer</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm text-light-secondary">nandini@iyerlogistics.com</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm font-medium tabular-nums">₹76,900</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm text-light-muted tabular-nums">49 days ago</td>
+                    <td class="px-gutter-lg py-gutter-md text-body-sm tabular-nums">19</td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2 py-0.5 rounded-sm bg-electric-blue-soft text-electric-blue-text font-label text-label-sm">Enterprise VIP</span></td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2 py-0.5 rounded-sm bg-warning-soft text-warning-text font-label text-label-sm">Inactive 30d+</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Customer Profile Preview Panel (4 cols) -->
+          <article class="xl:col-span-4 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between pb-gutter-md border-b border-light-border dark:border-dark-border">
+              <div>
+                <h2 id="prof-name" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Aarav Mehta</h2>
+                <p id="prof-email" class="font-body text-body-sm text-light-muted">aarav@mehtacorp.in</p>
+              </div>
+              <span id="prof-seg" class="px-2 py-0.5 rounded-sm bg-electric-blue-soft text-electric-blue-text font-label text-label-sm">Enterprise VIP</span>
+            </header>
+
+            <dl class="grid grid-cols-2 gap-gutter-md text-body-sm">
+              <div><dt class="text-light-muted">Lifetime Value</dt><dd id="prof-ltv" class="font-headline text-headline-md tabular-nums">₹1,42,000</dd></div>
+              <div><dt class="text-light-muted">Total Orders</dt><dd id="prof-orders" class="font-headline text-headline-md tabular-nums">38</dd></div>
+              <div><dt class="text-light-muted">Last Purchase</dt><dd id="prof-last" class="font-medium tabular-nums">41 days ago</dd></div>
+              <div><dt class="text-light-muted">Avg Order Value</dt><dd class="font-medium tabular-nums">₹3,736</dd></div>
+            </dl>
+
+            <div class="p-gutter-md rounded bg-electric-blue-soft text-electric-blue-text font-body text-body-sm">
+              AI Insight: Typically reorders every 18 days. Recommend priority account check-in with Q4 volume incentive.
+            </div>
+
+            <div class="flex gap-gutter-sm pt-gutter-sm border-t border-light-border dark:border-dark-border">
+              <button type="button" class="flex-1 py-gutter-sm px-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm whitespace-nowrap">Purchase History</button>
+              <button type="button" class="flex-1 py-gutter-sm px-gutter-sm rounded border border-light-border dark:border-dark-border font-label text-label-sm whitespace-nowrap hover:bg-light-surface-subtle">View Profile</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Feedback & Personalization Section -->
+        <section aria-label="Workspace Feedback" class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-gutter-lg shadow-sm flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Did this workspace help you accomplish your task?</span>
+            <span class="font-body text-body-sm text-light-muted">Your feedback helps MORPH AI improve future workspace arrangements.</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" id="fb-helpful" onclick="selectFeedback(&#39;helpful&#39;)" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded border border-light-border font-label text-label-sm">Helpful</button>
+            <button type="button" id="fb-not-helpful" onclick="selectFeedback(&#39;not-helpful&#39;)" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded border border-light-border font-label text-label-sm">Not Helpful</button>
+            <button type="button" class="px-gutter-md py-1.5 rounded border border-light-border font-label text-label-sm">Pin Component</button>
+            <button type="button" class="px-gutter-md py-1.5 rounded border border-light-border font-label text-label-sm">Hide Component</button>
+            <button type="button" class="px-gutter-md py-1.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Save Preference</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+      try { localStorage.setItem('morph-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+    function selectCustomer(name, email, ltv, last, orders, seg) {
+      document.getElementById('prof-name').textContent = name;
+      document.getElementById('prof-email').textContent = email;
+      document.getElementById('prof-ltv').textContent = ltv;
+      document.getElementById('prof-last').textContent = last;
+      document.getElementById('prof-orders').textContent = orders;
+      document.getElementById('prof-seg').textContent = seg;
+    }
+    function filterCustomers() {
+      const q = (document.getElementById('cust-search').value || '').toLowerCase();
+      const seg = document.getElementById('segment-filter').value;
+      document.querySelectorAll('#customer-table tbody tr').forEach(tr => {
+        const matchText = tr.textContent.toLowerCase().includes(q);
+        const matchSeg = (seg === 'all' || tr.dataset.segment === seg);
+        tr.style.display = (matchText && matchSeg) ? '' : 'none';
+      });
+    }
+    function selectFeedback(choice) {
+      const h = document.getElementById('fb-helpful');
+      const nh = document.getElementById('fb-not-helpful');
+      h.classList.remove('bg-electric-blue-soft', 'border-electric-blue', 'text-electric-blue-text');
+      nh.classList.remove('bg-danger-soft', 'border-danger', 'text-danger-text');
+      if (choice === 'helpful') h.classList.add('bg-electric-blue-soft', 'border-electric-blue', 'text-electric-blue-text');
+      else nh.classList.add('bg-danger-soft', 'border-danger', 'text-danger-text');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "MORPH AI — Adaptive OS",
+  "description": "One workspace. Infinite interfaces. An adaptive operations, transaction investigation, and customer intelligence workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
