@@ -25,6 +25,18 @@ const URGENCY_STYLES: Record<UIPlan['urgency'], string> = {
   critical: 'bg-danger-soft dark:bg-danger/15 text-danger-text dark:text-red-400',
 };
 
+/**
+ * Returns the adaptation status label shown in the CommandBar status badge.
+ * Exported so it can be unit-tested independently of the DOM renderer.
+ */
+export function getAdaptationStatusLabel(
+  planSource: 'gemini' | 'fallback' | 'unknown_intent' | null
+): string {
+  if (planSource === 'gemini') return 'Adapted by Gemini AI';
+  if (planSource === 'fallback') return 'Adapted using Safe Fallback';
+  return 'Workspace adapted';
+}
+
 export const CommandBar: React.FC<CommandBarProps> = ({
   mode,
   activeCommand,
@@ -178,9 +190,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
                   check_circle
                 </span>
                 <span>
-                  {planSource === 'gemini'
-                    ? 'Adapted by Gemini AI'
-                    : 'Workspace successfully adapted'}
+                  {getAdaptationStatusLabel(planSource)}
                 </span>
               </span>
               {activePlan && activePlan.mode === mode && (

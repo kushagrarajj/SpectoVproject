@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { requestMorphPlan } from './morphClient';
 import { buildFallbackPlan } from '../utils/fallbackPlan';
 import { resolveAdaptiveConfig } from '../components/AdaptiveWorkspaceRenderer';
+import { getAdaptationStatusLabel } from '../components/CommandBar';
 import { UIPlan } from '../shared/uiPlan';
 
 describe('MORPH AI Frontend Client, Fallback Engine & Adaptive Resolver', () => {
@@ -271,6 +272,125 @@ describe('MORPH AI Frontend Client, Fallback Engine & Adaptive Resolver', () => 
     assert.equal(weeklyBizReport.mode, 'analytics',
       '"Prepare a weekly business report" must route to analytics');
     assert.equal(weeklyBizReport.intent, 'performance_analytics');
+  });
+
+  it('Adaptation status label: Gemini success, fallback success, and unknown intent', async () => {
+    // ── Pure label function ───────────────────────────────────────────────────
+    // Requirement 1: Gemini plan → "Adapted by Gemini AI"
+    assert.equal(
+      getAdaptationStatusLabel('gemini'),
+      'Adapted by Gemini AI',
+      'gemini source must show "Adapted by Gemini AI"'
+    );
+
+    // Requirement 2: Fallback plan → "Adapted using Safe Fallback"
+    assert.equal(
+      getAdaptationStatusLabel('fallback'),
+      'Adapted using Safe Fallback',
+      'fallback source must show "Adapted using Safe Fallback"'
+    );
+
+    // Requirement 3: Fallback must NOT show the Gemini label
+    assert.notEqual(
+      getAdaptationStatusLabel('fallback'),
+      'Adapted by Gemini AI',
+      'fallback source must never claim Gemini adaptation'
+    );
+
+    // Requirement 3 (inverse): Gemini must NOT show the fallback label
+    assert.notEqual(
+      getAdaptationStatusLabel('gemini'),
+      'Adapted using Safe Fallback',
+      'gemini source must never show fallback label'
+    );
+
+    // unknown_intent and null never reach the adapted-status badge (the
+    // workspace stays on overview), but the function must still return
+    // a safe non-empty string rather than throw or return empty.
+    const unknownLabel = getAdaptationStatusLabel('unknown_intent');
+    assert.ok(typeof unknownLabel === 'string' && unknownLabel.length > 0,
+      'unknown_intent must return a non-empty string');
+    const nullLabel = getAdaptationStatusLabel(null);
+    assert.ok(typeof nullLabel === 'string' && nullLabel.length > 0,
+      'null must return a non-empty string');
+
+    assert.equal(
+      getAdaptationStatusLabel('unknown_intent'),
+      'Workspace adapted'
+    );
+
+    assert.equal(
+      getAdaptationStatusLabel(null),
+      'Workspace adapted'
+    );
+
+    // ── Integration: label matches source returned by morphClient ─────────────
+
+    // Gemini success path: mock server returns a valid plan with source 'gemini'
+    const geminiPlan: UIPlan = {
+      intent: 'transaction_investigation',
+      mode: 'transaction',
+      urgency: 'high',
+      title: 'Failed Transaction Investigation',
+      layout: 'split',
+      density: 'comfortable',
+      transactionTab: 'failed',
+      components: [{ id: 'kpi_metrics', priority: 1, visible: true }],
+      navigation: [{ label: 'Failed Transactions', target: 'failed' }],
+      reasoning: 'Switched to transaction investigation mode.',
+    };
+    const geminiMock: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({ plan: geminiPlan, source: 'gemini' }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    const geminiResult = await requestMorphPlan("Investigate today's failed transactions", {
+      fetchImpl: geminiMock,
+    });
+    assert.equal(geminiResult.ok, true);
+    if (geminiResult.ok) {
+      assert.equal(geminiResult.source, 'gemini');
+      assert.equal(
+        getAdaptationStatusLabel(geminiResult.source),
+        'Adapted by Gemini AI',
+        'Gemini result must map to "Adapted by Gemini AI"'
+      );
+    }
+
+    // Fallback path: server returns 503, morphClient falls back
+    const fallbackMock: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({ error: 'API key missing.', code: 'MISSING_API_KEY' }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
+      );
+    const fallbackResult = await requestMorphPlan('Investigate failed payments', {
+      fetchImpl: fallbackMock,
+    });
+    assert.equal(fallbackResult.ok, true);
+    if (fallbackResult.ok) {
+      assert.equal(fallbackResult.source, 'fallback');
+      assert.equal(
+        getAdaptationStatusLabel(fallbackResult.source),
+        'Adapted using Safe Fallback',
+        'Fallback result must map to "Adapted using Safe Fallback"'
+      );
+    }
+
+    // Unknown intent path: unrecognised query with network failure
+    const failingFetch: typeof fetch = async () => {
+      throw new TypeError('Failed to fetch');
+    };
+    const unknownResult = await requestMorphPlan('Help me plan a birthday party', {
+      fetchImpl: failingFetch,
+    });
+    assert.equal(unknownResult.ok, true);
+    if (unknownResult.ok) {
+      assert.equal(unknownResult.source, 'unknown_intent');
+      // unknown_intent never reaches the status badge in the UI (App.tsx
+      // returns early and shows a clarification error instead), but the
+      // label function must still not throw.
+      assert.doesNotThrow(() => getAdaptationStatusLabel(unknownResult.source));
+    }
   });
 
   it('Adaptive resolver applies priority ordering, component visibility, and density overrides safely', () => {
