@@ -11,7 +11,7 @@ export type MorphClientResult =
   | {
       ok: true;
       plan: UIPlan;
-      source: 'gemini' | 'fallback';
+      source: 'gemini' | 'fallback' | 'unknown_intent';
       fallbackReason?: string;
       errorCode?: MorphErrorCode;
     }
@@ -25,6 +25,24 @@ export interface RequestMorphOptions {
   endpoint?: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+}
+
+/**
+ * Returns true when the user explicitly requested an overview/reset, so we
+ * don't misclassify a legitimate "give me the overview" command as unknown
+ * intent just because it falls into branch-1 of buildFallbackPlan.
+ * Must mirror the keyword set used in buildFallbackPlan branch-1.
+ */
+function isExplicitOverviewRequest(q: string): boolean {
+  const lower = q.trim().toLowerCase();
+  return (
+    lower.includes('reset') ||
+    lower.includes('default') ||
+    lower.includes('overview') ||
+    lower.includes('home') ||
+    lower.includes('original dashboard') ||
+    lower.includes('business overview')
+  );
 }
 
 export async function requestMorphPlan(
@@ -82,9 +100,25 @@ export async function requestMorphPlan(
       const reason =
         apiErr?.error ??
         'Gemini service is currently unavailable. Applied safe fallback routing.';
+      const fallbackPlan = buildFallbackPlan(sanitizedQuery);
+      // If the fallback itself returned overview for an unrecognised query,
+      // signal unknown intent so the caller can show a clarification rather
+      // than silently resetting.
+      if (
+        fallbackPlan.intent === 'default_overview' &&
+        !isExplicitOverviewRequest(sanitizedQuery)
+      ) {
+        return {
+          ok: true,
+          plan: fallbackPlan,
+          source: 'unknown_intent',
+          fallbackReason: reason,
+          errorCode: code,
+        };
+      }
       return {
         ok: true,
-        plan: buildFallbackPlan(sanitizedQuery),
+        plan: fallbackPlan,
         source: 'fallback',
         fallbackReason: reason,
         errorCode: code,
@@ -108,17 +142,47 @@ export async function requestMorphPlan(
       };
     }
 
+    // Gemini is online and returned a valid plan. If it chose overview for a
+    // query that doesn't look like an explicit reset, treat it as unknown
+    // intent so the user gets a clarification instead of a silent no-op.
+    const plan = validatedPlan.data;
+    if (
+      plan.intent === 'default_overview' &&
+      !isExplicitOverviewRequest(sanitizedQuery)
+    ) {
+      return {
+        ok: true,
+        plan,
+        source: 'unknown_intent',
+      };
+    }
+
     return {
       ok: true,
-      plan: validatedPlan.data,
+      plan,
       source: 'gemini',
     };
   } catch (err) {
     clearTimeout(timer);
     const isAbort = err instanceof Error && err.name === 'AbortError';
+    const fallbackPlan = buildFallbackPlan(sanitizedQuery);
+    if (
+      fallbackPlan.intent === 'default_overview' &&
+      !isExplicitOverviewRequest(sanitizedQuery)
+    ) {
+      return {
+        ok: true,
+        plan: fallbackPlan,
+        source: 'unknown_intent',
+        fallbackReason: isAbort
+          ? 'AI workspace request timed out. Applied safe fallback routing.'
+          : 'Backend AI service unreachable. Applied safe fallback routing.',
+        errorCode: isAbort ? 'AI_TIMEOUT' : 'NETWORK_ERROR',
+      };
+    }
     return {
       ok: true,
-      plan: buildFallbackPlan(sanitizedQuery),
+      plan: fallbackPlan,
       source: 'fallback',
       fallbackReason: isAbort
         ? 'AI workspace request timed out. Applied safe fallback routing.'

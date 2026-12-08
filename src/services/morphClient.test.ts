@@ -147,6 +147,96 @@ describe('MORPH AI Frontend Client, Fallback Engine & Adaptive Resolver', () => 
     // already throws on invalid output, so reaching this line confirms validity.
   });
 
+  it('Unknown intent returns unknown_intent source and preserves workspace state', async () => {
+    // Simulate backend unavailable — morphClient falls back to buildFallbackPlan.
+    // A query with no supported domain keyword resolves to default_overview
+    // in branch 9. morphClient must signal this as 'unknown_intent', not 'fallback',
+    // so the caller knows not to apply the plan or add a history entry.
+    const failingFetch: typeof fetch = async () => {
+      throw new TypeError('Failed to fetch');
+    };
+
+    const result = await requestMorphPlan('Help me plan a birthday party', {
+      fetchImpl: failingFetch,
+    });
+
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.source, 'unknown_intent',
+        'unrecognised query must signal unknown_intent, not fallback');
+      assert.equal(result.plan.mode, 'overview');
+      assert.equal(result.plan.intent, 'default_overview');
+      assert.equal(result.errorCode, 'NETWORK_ERROR');
+    }
+  });
+
+  it('Unknown intent via server 5xx also returns unknown_intent source', async () => {
+    const mockFetch: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({ error: 'Service unavailable.', code: 'AI_UPSTREAM_ERROR' }),
+        { status: 502, headers: { 'Content-Type': 'application/json' } }
+      );
+
+    const result = await requestMorphPlan('Prepare a birthday party', {
+      fetchImpl: mockFetch,
+    });
+
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.source, 'unknown_intent',
+        '"Prepare a birthday party" must be unknown_intent, not fallback');
+      assert.equal(result.plan.mode, 'overview');
+    }
+  });
+
+  it('Explicit overview request via network error returns fallback, not unknown_intent', async () => {
+    // A deliberate overview/reset request must NOT be classified as unknown intent
+    // even though buildFallbackPlan returns default_overview for it.
+    const failingFetch: typeof fetch = async () => {
+      throw new TypeError('Failed to fetch');
+    };
+
+    for (const q of [
+      'Give me the default overview',
+      'Reset to home',
+      'Show overview dashboard',
+    ]) {
+      const result = await requestMorphPlan(q, { fetchImpl: failingFetch });
+      assert.equal(result.ok, true);
+      if (result.ok) {
+        assert.equal(result.source, 'fallback',
+          `"${q}" must return fallback source, not unknown_intent`);
+        assert.equal(result.plan.mode, 'overview');
+      }
+    }
+  });
+
+  it('Supported requests still return fallback source (not unknown_intent) when backend is down', async () => {
+    // Verifies that the unknown_intent detection does not accidentally fire
+    // for supported domains when the backend is unavailable.
+    const failingFetch: typeof fetch = async () => {
+      throw new TypeError('Failed to fetch');
+    };
+
+    const cases: [string, string][] = [
+      ["Investigate failed payments",         'transaction'],
+      ["Find inactive high-value customers",  'customer'],
+      ["Show me everything needing immediate attention", 'urgent'],
+      ["Prepare a weekly business report",    'analytics'],
+    ];
+
+    for (const [query, expectedMode] of cases) {
+      const result = await requestMorphPlan(query, { fetchImpl: failingFetch });
+      assert.equal(result.ok, true);
+      if (result.ok) {
+        assert.equal(result.source, 'fallback',
+          `"${query}" must return fallback source`);
+        assert.equal(result.plan.mode, expectedMode,
+          `"${query}" must route to ${expectedMode}`);
+      }
+    }
+  });
+
   it('Fallback false-positive refinement: domain-gated root-cause and analytics phrases', () => {
     // ── Root-cause: 'why did' and 'what caused' require payment context ──────
     // Without payment domain → overview (not root-cause / transaction).

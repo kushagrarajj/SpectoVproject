@@ -7,7 +7,7 @@ interface CommandBarProps {
   mode: WorkspaceMode;
   activeCommand: string;
   activePlan: UIPlan | null;
-  planSource: 'gemini' | 'fallback' | null;
+  planSource: 'gemini' | 'fallback' | 'unknown_intent' | null;
   isLoading: boolean;
   errorMessage: string | null;
   fallbackNotice: string | null;

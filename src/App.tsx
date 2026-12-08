@@ -48,7 +48,7 @@ export default function App() {
   const [mode, setMode] = useState<WorkspaceMode>('overview');
   const [activeCommand, setActiveCommand] = useState<string>('');
   const [activePlan, setActivePlan] = useState<UIPlan | null>(null);
-  const [planSource, setPlanSource] = useState<'gemini' | 'fallback' | null>(null);
+  const [planSource, setPlanSource] = useState<'gemini' | 'fallback' | 'unknown_intent' | null>(null);
   const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
   const [commandError, setCommandError] = useState<string | null>(null);
   const [isMorphing, setIsMorphing] = useState<boolean>(false);
@@ -150,7 +150,7 @@ export default function App() {
   const applyValidatedPlan = (
     plan: UIPlan,
     commandText: string,
-    source: 'gemini' | 'fallback',
+    source: 'gemini' | 'fallback' | 'unknown_intent',
     notice?: string
   ) => {
     setMode(plan.mode);
@@ -198,6 +198,18 @@ export default function App() {
       setIsMorphing(false);
       setMorphState((prev) => ({ ...prev, visible: false }));
       setCommandError(result.error);
+      return;
+    }
+
+    // Unknown intent: the workspace has not changed. Show a clarification
+    // message, keep the user's command in the input, and skip history.
+    if (result.source === 'unknown_intent') {
+      setIsMorphing(false);
+      setMorphState((prev) => ({ ...prev, visible: false }));
+      setCommandError(
+        "I couldn't identify a supported workspace for this request. " +
+        'Try asking about transactions, customers, operations, or business analytics.'
+      );
       return;
     }
 
@@ -330,8 +342,8 @@ export default function App() {
           hasManualDensityOverride
             ? compact
             : activePlan?.mode === mode
-            ? activePlan.density === 'compact'
-            : compact
+              ? activePlan.density === 'compact'
+              : compact
         }
         globalSearch={globalSearch}
         notifications={notifications}
