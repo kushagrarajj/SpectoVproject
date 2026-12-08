@@ -147,6 +147,42 @@ describe('MORPH AI Frontend Client, Fallback Engine & Adaptive Resolver', () => 
     // already throws on invalid output, so reaching this line confirms validity.
   });
 
+  it('Fallback false-positive refinement: domain-gated root-cause and analytics phrases', () => {
+    // ── Root-cause: 'why did' and 'what caused' require payment context ──────
+    // Without payment domain → overview (not root-cause / transaction).
+    const birthdayFail = buildFallbackPlan('Why did my birthday party fail?');
+    assert.equal(birthdayFail.mode, 'overview',
+      '"Why did my birthday party fail?" must not route to transaction');
+    assert.equal(birthdayFail.intent, 'default_overview');
+
+    // With payment domain → transaction root-cause.
+    const paymentFail = buildFallbackPlan('Why did my payment fail?');
+    assert.equal(paymentFail.mode, 'transaction',
+      '"Why did my payment fail?" must route to transaction root-cause');
+    assert.equal(paymentFail.intent, 'root_cause_analysis');
+    assert.equal(paymentFail.transactionTab, 'root');
+
+    // 'what caused' + payment context → transaction root-cause.
+    const gatewayTimeout = buildFallbackPlan('What caused the payment gateway timeout?');
+    assert.equal(gatewayTimeout.mode, 'transaction',
+      '"What caused the payment gateway timeout?" must route to transaction root-cause');
+    assert.equal(gatewayTimeout.intent, 'root_cause_analysis');
+    assert.equal(gatewayTimeout.transactionTab, 'root');
+
+    // ── Analytics: 'prepare' requires reporting context ───────────────────────
+    // Without reporting context → overview (not analytics).
+    const birthdayParty = buildFallbackPlan('Prepare a birthday party');
+    assert.equal(birthdayParty.mode, 'overview',
+      '"Prepare a birthday party" must not route to analytics');
+    assert.equal(birthdayParty.intent, 'default_overview');
+
+    // With reporting context → analytics.
+    const weeklyBizReport = buildFallbackPlan('Prepare a weekly business report');
+    assert.equal(weeklyBizReport.mode, 'analytics',
+      '"Prepare a weekly business report" must route to analytics');
+    assert.equal(weeklyBizReport.intent, 'performance_analytics');
+  });
+
   it('Adaptive resolver applies priority ordering, component visibility, and density overrides safely', () => {
     const plan: UIPlan = {
       intent: 'root_cause_analysis',

@@ -1,6 +1,50 @@
 import { UIPlan, UIPlanSchema } from '../shared/uiPlan';
 
 /**
+ * Returns true when the query contains at least one payment/transaction-domain
+ * term. Used to gate root-cause phrases ('why did', 'what caused') so they only
+ * fire for payment topics, not for unrelated sentences that happen to contain
+ * the same words (e.g. "Why did my birthday party fail?").
+ */
+function hasPaymentContext(q: string): boolean {
+  return (
+    q.includes('payment') ||
+    q.includes('transaction') ||
+    q.includes('gateway') ||
+    q.includes('charge') ||
+    q.includes('decline') ||
+    q.includes('checkout') ||
+    q.includes('refund') ||
+    q.includes('transfer')
+  );
+}
+
+/**
+ * Returns true when the query contains at least one business/reporting term.
+ * Used to gate the word 'prepare' in the analytics branch so that generic
+ * sentences like "Prepare a birthday party" do not route to analytics.
+ */
+function hasReportingContext(q: string): boolean {
+  return (
+    q.includes('report') ||
+    q.includes('business report') ||
+    q.includes('weekly report') ||
+    q.includes('monthly report') ||
+    q.includes('financial report') ||
+    q.includes('kpi report') ||
+    q.includes('revenue analysis') ||
+    q.includes('performance report') ||
+    q.includes('analytics') ||
+    q.includes('revenue') ||
+    q.includes('forecast') ||
+    q.includes('summary') ||
+    q.includes('trend') ||
+    q.includes('kpi') ||
+    q.includes('metric')
+  );
+}
+
+/**
  * Deterministic keyword-based fallback plan generator.
  * Used only when the Gemini backend is unavailable or returns a non-400 service error.
  * Every generated plan is validated against UIPlanSchema to guarantee contract safety.
@@ -141,6 +185,8 @@ export function buildFallbackPlan(query: string): UIPlan {
   // ── 4. Analytics / reporting ──────────────────────────────────────────────
   // Covers business reports, weekly/monthly summaries, revenue analysis,
   // performance dashboards, and trend reviews.
+  // 'prepare' only matches when accompanied by reporting context — prevents
+  // "Prepare a birthday party" from routing here.
   if (
     q.includes('analytics') ||
     q.includes('revenue') ||
@@ -154,7 +200,7 @@ export function buildFallbackPlan(query: string): UIPlan {
     q.includes('monthly') ||
     q.includes('summary') ||
     q.includes('business report') ||
-    q.includes('prepare') ||
+    (q.includes('prepare') && hasReportingContext(q)) ||
     q.includes('forecast') ||
     q.includes('kpi') ||
     q.includes('metric')
@@ -182,17 +228,18 @@ export function buildFallbackPlan(query: string): UIPlan {
   }
 
   // ── 5. Transaction root-cause analysis ───────────────────────────────────
-  // Uses payment-domain phrases rather than bare 'why' to avoid false positives
-  // on unrelated queries (e.g. "why is my report late").
+  // 'why did' and 'what caused' are common English phrases used outside of
+  // payments (e.g. "Why did my birthday party fail?"). They only route to
+  // root-cause when payment/transaction-domain context is also present.
   if (
     q.includes('root cause') ||
     q.includes('why are payment') ||
     q.includes('why are transaction') ||
     q.includes('why is payment') ||
-    q.includes('why did') ||
+    (q.includes('why did') && hasPaymentContext(q)) ||
     q.includes('reason for failure') ||
     q.includes('diagnos') ||
-    q.includes('what caused')
+    (q.includes('what caused') && hasPaymentContext(q))
   ) {
     return UIPlanSchema.parse({
       intent: 'root_cause_analysis',
